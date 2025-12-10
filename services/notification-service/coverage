@@ -1,0 +1,23 @@
+mode: set
+finaTask/services/notification-service/main.go:29.97,34.2 1 0
+finaTask/services/notification-service/main.go:36.64,38.56 2 0
+finaTask/services/notification-service/main.go:38.56,42.3 3 0
+finaTask/services/notification-service/main.go:44.2,48.16 3 0
+finaTask/services/notification-service/main.go:48.16,52.3 3 0
+finaTask/services/notification-service/main.go:54.2,58.16 2 0
+finaTask/services/notification-service/main.go:58.16,62.3 3 0
+finaTask/services/notification-service/main.go:64.2,65.93 2 0
+finaTask/services/notification-service/main.go:68.64,75.18 3 0
+finaTask/services/notification-service/main.go:75.18,79.3 2 0
+finaTask/services/notification-service/main.go:81.2,81.38 1 0
+finaTask/services/notification-service/main.go:84.13,86.16 2 0
+finaTask/services/notification-service/main.go:86.16,88.3 1 0
+finaTask/services/notification-service/main.go:89.2,109.40 11 0
+finaTask/services/notification-service/main.go:109.40,111.3 1 0
+finaTask/services/notification-service/main.go:113.2,115.42 3 0
+finaTask/services/notification-service/main.go:115.42,117.3 1 0
+finaTask/services/notification-service/main.go:120.46,121.42 1 0
+finaTask/services/notification-service/main.go:121.42,123.3 1 0
+finaTask/services/notification-service/main.go:124.2,124.21 1 0
+finaTask/services/notification-service/main.go:127.60,128.30 1 0
+finaTask/services/notification-service/main.go:128.30,143.3 6 0

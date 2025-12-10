@@ -1,0 +1,162 @@
+stages:
+  - build
+  - test
+  - coverage
+  - deploy
+
+variables:
+  GO_VERSION: "1.21"
+  COVERAGE_THRESHOLD: 30
+
+before_script:
+  - apt-get update -qq && apt-get install -y -qq git
+  - go version
+
+build:
+  stage: build
+  image: golang:${GO_VERSION}
+  script:
+    - echo "Building services..."
+    - cd services/user-service && go build -o user-service .
+    - cd ../task-service && go build -o task-service .
+    - cd ../notification-service && go build -o notification-service .
+    - cd ../api-gateway && go build -o api-gateway .
+  artifacts:
+    paths:
+      - services/*/user-service
+      - services/*/task-service
+      - services/*/notification-service
+      - services/*/api-gateway
+    expire_in: 1 hour
+
+test:user-service:
+  stage: test
+  image: golang:${GO_VERSION}
+  script:
+    - cd services/user-service
+    - go test -v -coverprofile=coverage.out ./...
+  coverage: '/coverage: \d+\.\d+% of statements'
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: services/user-service/coverage.out
+    paths:
+      - services/user-service/coverage.out
+    expire_in: 1 week
+
+test:task-service:
+  stage: test
+  image: golang:${GO_VERSION}
+  script:
+    - cd services/task-service
+    - go test -v -coverprofile=coverage.out ./...
+  coverage: '/coverage: \d+\.\d+% of statements'
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: services/task-service/coverage.out
+    paths:
+      - services/task-service/coverage.out
+    expire_in: 1 week
+
+test:notification-service:
+  stage: test
+  image: golang:${GO_VERSION}
+  script:
+    - cd services/notification-service
+    - go test -v -coverprofile=coverage.out ./...
+  coverage: '/coverage: \d+\.\d+% of statements'
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: services/notification-service/coverage.out
+    paths:
+      - services/notification-service/coverage.out
+    expire_in: 1 week
+
+test:api-gateway:
+  stage: test
+  image: golang:${GO_VERSION}
+  script:
+    - cd services/api-gateway
+    - go test -v -coverprofile=coverage.out ./...
+  coverage: '/coverage: \d+\.\d+% of statements'
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: services/api-gateway/coverage.out
+    paths:
+      - services/api-gateway/coverage.out
+    expire_in: 1 week
+
+check-coverage:user-service:
+  stage: coverage
+  image: golang:${GO_VERSION}
+  script:
+    - cd services/user-service
+    - go test -coverprofile=coverage.out ./...
+    - COVERAGE=$(go tool cover -func=coverage.out | grep total | awk '{print $3}' | sed 's/%//')
+    - echo "Coverage: ${COVERAGE}%"
+    - |
+      if (( $(echo "$COVERAGE < ${COVERAGE_THRESHOLD}" | bc -l) )); then
+        echo "Coverage ${COVERAGE}% is below threshold ${COVERAGE_THRESHOLD}%"
+        exit 1
+      fi
+  only:
+    - merge_requests
+    - main
+    - master
+
+check-coverage:task-service:
+  stage: coverage
+  image: golang:${GO_VERSION}
+  script:
+    - cd services/task-service
+    - go test -coverprofile=coverage.out ./...
+    - COVERAGE=$(go tool cover -func=coverage.out | grep total | awk '{print $3}' | sed 's/%//')
+    - echo "Coverage: ${COVERAGE}%"
+    - |
+      if (( $(echo "$COVERAGE < ${COVERAGE_THRESHOLD}" | bc -l) )); then
+        echo "Coverage ${COVERAGE}% is below threshold ${COVERAGE_THRESHOLD}%"
+        exit 1
+      fi
+  only:
+    - merge_requests
+    - main
+    - master
+
+check-coverage:notification-service:
+  stage: coverage
+  image: golang:${GO_VERSION}
+  script:
+    - cd services/notification-service
+    - go test -coverprofile=coverage.out ./...
+    - COVERAGE=$(go tool cover -func=coverage.out | grep total | awk '{print $3}' | sed 's/%//')
+    - echo "Coverage: ${COVERAGE}%"
+    - |
+      if (( $(echo "$COVERAGE < ${COVERAGE_THRESHOLD}" | bc -l) )); then
+        echo "Coverage ${COVERAGE}% is below threshold ${COVERAGE_THRESHOLD}%"
+        exit 1
+      fi
+  only:
+    - merge_requests
+    - main
+    - master
+
+deploy:
+  stage: deploy
+  image: docker:latest
+  services:
+    - docker:dind
+  script:
+    - echo "Deploying with docker-compose..."
+    - docker-compose up -d
+  only:
+    - main
+    - master
+  when: manual
+
